@@ -50,7 +50,7 @@ public class KandangController {
 
     @GetMapping("/file/{fileName}")
     public ResponseEntity<byte[]> getFileFromHDFS(@PathVariable String fileName) {
-        String uri = "hdfs://hadoop-primary:9000/kandang/" + fileName;
+        String uri = "hdfs://h-primary:9000/kandang/" + fileName;
         // String uri = "hdfs://h-primary:6912/kandang/" + fileName;
         Configuration configuration = new Configuration();
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -118,8 +118,8 @@ public class KandangController {
 
                 // Mendapatkan local path dari file yang disimpan
                 String localPath = newFile.getAbsolutePath();
-                String uri = "hdfs://hadoop-primary:9000";
-                String hdfsDir = "hdfs://hadoop-primary:9000/kandang/" + newFileName + fileExtension;
+                String uri = "hdfs://h-primary:9000";
+                String hdfsDir = "hdfs://h-primary:9000/kandang/" + newFileName + fileExtension;
                 Configuration configuration = new Configuration();
                 FileSystem fs = FileSystem.get(URI.create(uri), configuration);
                 fs.copyFromLocalFile(new Path(localPath), new Path(hdfsDir));
@@ -180,10 +180,11 @@ public class KandangController {
 
     @PutMapping("/{kandangId}")
     public ResponseEntity<?> updateKandang(@PathVariable String kandangId,
-            @RequestPart(value = "file", required = false) MultipartFile file, @ModelAttribute KandangRequest kandangRequest)
+            @RequestPart(value = "file", required = false) MultipartFile file,
+            @ModelAttribute KandangRequest kandangRequest)
             throws IOException {
         System.out.println("File Dicontroller  " + file);
-        if(file != null && !file.isEmpty()) {
+        if (file != null && !file.isEmpty()) {
             System.out.println("File tidak null");
             // upload file
             // Proses upload file
@@ -216,8 +217,8 @@ public class KandangController {
 
                 // Mendapatkan local path dari file yang disimpan
                 String localPath = newFile.getAbsolutePath();
-                String uri = "hdfs://hadoop-primary:9000";
-                String hdfsDir = "hdfs://hadoop-primary:9000/kandang/" + newFileName + fileExtension;
+                String uri = "hdfs://h-primary:9000";
+                String hdfsDir = "hdfs://h-primary:9000/kandang/" + newFileName + fileExtension;
                 Configuration configuration = new Configuration();
                 FileSystem fs = FileSystem.get(URI.create(uri), configuration);
                 fs.copyFromLocalFile(new Path(localPath), new Path(hdfsDir));
@@ -238,7 +239,7 @@ public class KandangController {
                 return ResponseEntity.badRequest()
                         .body(new ApiResponse(false, "Cannot Upload File into Hadoop"));
             }
-        }else{
+        } else {
             System.out.println("file null");
             try {
                 Kandang kandang = kandangService.updateKandang(kandangId, kandangRequest, "");

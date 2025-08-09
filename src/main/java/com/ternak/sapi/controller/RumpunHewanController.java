@@ -42,7 +42,7 @@ public class RumpunHewanController {
 
     @GetMapping("/file/{fileName}")
     public ResponseEntity<byte[]> getFileFromHDFS(@PathVariable String fileName) {
-        String uri = "hdfs://hadoop-primary:9000/rumpunhewan/" + fileName;
+        String uri = "hdfs://h-primary:9000/rumpunhewan/" + fileName;
         // String uri = "hdfs://h-primary:6912/hewan/" + fileName;
         Configuration configuration = new Configuration();
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -100,7 +100,7 @@ public class RumpunHewanController {
 
     @PutMapping("/{rumpunhewanId}")
     public ResponseEntity<?> updateRumpunHewan(@PathVariable String rumpunhewanId,
-                                                      @Valid @RequestBody RumpunHewanRequest rumpunHewanRequest) throws IOException {
+            @Valid @RequestBody RumpunHewanRequest rumpunHewanRequest) throws IOException {
         RumpunHewan rumpunHewan = rumpunhewanService.updateRumpunHewan(rumpunhewanId, rumpunHewanRequest);
 
         if (rumpunHewan == null) {

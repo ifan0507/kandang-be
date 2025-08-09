@@ -36,16 +36,16 @@ public class BeritaController {
     private BeritaService beritaService = new BeritaService();
 
     @GetMapping
-    public PagedResponse<Berita> getBeritas(@RequestParam(value = "page", defaultValue = AppConstants.DEFAULT_PAGE_NUMBER) int page,
-                                                    @RequestParam(value = "size", defaultValue = AppConstants.DEFAULT_PAGE_SIZE) int size) throws IOException {
+    public PagedResponse<Berita> getBeritas(
+            @RequestParam(value = "page", defaultValue = AppConstants.DEFAULT_PAGE_NUMBER) int page,
+            @RequestParam(value = "size", defaultValue = AppConstants.DEFAULT_PAGE_SIZE) int size) throws IOException {
         return beritaService.getAllBerita(page, size);
     }
-    
-       
+
     @GetMapping("/file/{fileName}")
     public ResponseEntity<byte[]> getFileFromHDFS(@PathVariable String fileName) {
-        String uri = "hdfs://hadoop-primary:9000/berita/" + fileName;
-      //  String uri = "hdfs://h-primary:6912/berita/" + fileName;
+        String uri = "hdfs://h-primary:9000/berita/" + fileName;
+        // String uri = "hdfs://h-primary:6912/berita/" + fileName;
         Configuration configuration = new Configuration();
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
 
@@ -75,7 +75,8 @@ public class BeritaController {
     }
 
     @PostMapping
-    public ResponseEntity<?> createBerita(@RequestPart(value = "file", required = false) MultipartFile file, @ModelAttribute BeritaRequest beritaRequest) throws IOException {
+    public ResponseEntity<?> createBerita(@RequestPart(value = "file", required = false) MultipartFile file,
+            @ModelAttribute BeritaRequest beritaRequest) throws IOException {
 
         if (file != null && !file.isEmpty()) {
             // upload file
@@ -102,24 +103,25 @@ public class BeritaController {
 
                 // Mendapatkan local path dari file yang disimpan
                 String localPath = newFile.getAbsolutePath();
-                String uri = "hdfs://hadoop-primary:9000";
-                String hdfsDir = "hdfs://hadoop-primary:9000/berita/" + newFileName + fileExtension;
-//                   String uri = "hdfs://h-primary:6912";
-//                String hdfsDir = "hdfs://h-primary:6912/berita/" + newFileName + fileExtension;
-//                 String uri = "localhost:8081/api";
-//                String hdfsDir = "localhost:8081/api/berita/" + newFileName + fileExtension;
+                String uri = "hdfs://h-primary:9000";
+                String hdfsDir = "hdfs://h-primary:9000/berita/" + newFileName + fileExtension;
+                // String uri = "hdfs://h-primary:6912";
+                // String hdfsDir = "hdfs://h-primary:6912/berita/" + newFileName +
+                // fileExtension;
+                // String uri = "localhost:8081/api";
+                // String hdfsDir = "localhost:8081/api/berita/" + newFileName + fileExtension;
                 Configuration configuration = new Configuration();
                 FileSystem fs = FileSystem.get(URI.create(uri), configuration);
                 fs.copyFromLocalFile(new Path(localPath), new Path(hdfsDir));
-                String savePath = "file/"+ newFileName + fileExtension ;
+                String savePath = "file/" + newFileName + fileExtension;
 
                 newFile.delete();
                 Berita berita = beritaService.createBerita(beritaRequest, savePath);
 
-                if(berita == null){
+                if (berita == null) {
                     return ResponseEntity.badRequest()
                             .body(new ApiResponse(false, "Please check relational ID"));
-                }else{
+                } else {
                     URI location = ServletUriComponentsBuilder
                             .fromCurrentRequest().path("/{beritaId}")
                             .buildAndExpand(berita.getIdBerita()).toUri();
@@ -133,15 +135,15 @@ public class BeritaController {
                 return ResponseEntity.badRequest()
                         .body(new ApiResponse(false, "Cannot Upload File into Hadoop"));
             }
-        }else{
+        } else {
             // Tidak ada input file
             try {
                 Berita berita = beritaService.createBerita(beritaRequest, "");
 
-                if(berita == null){
+                if (berita == null) {
                     return ResponseEntity.badRequest()
                             .body(new ApiResponse(false, "Please check relational ID"));
-                }else{
+                } else {
                     URI location = ServletUriComponentsBuilder
                             .fromCurrentRequest().path("/{beritaId}")
                             .buildAndExpand(berita.getIdBerita()).toUri();
@@ -157,8 +159,6 @@ public class BeritaController {
             }
         }
 
-
-
     }
 
     @GetMapping("/{beritaId}")
@@ -166,10 +166,9 @@ public class BeritaController {
         return beritaService.getBeritaById(beritaId);
     }
 
-
     @PutMapping("/{beritaId}")
     public ResponseEntity<?> updateBerita(@PathVariable String beritaId,
-                                          @RequestParam("file") MultipartFile file, @ModelAttribute BeritaRequest beritaRequest) throws IOException {
+            @RequestParam("file") MultipartFile file, @ModelAttribute BeritaRequest beritaRequest) throws IOException {
         // upload file
         try {
             // Mendapatkan nama file asli
@@ -194,14 +193,15 @@ public class BeritaController {
 
             // Mendapatkan local path dari file yang disimpan
             String localPath = newFile.getAbsolutePath();
-            String uri = "hdfs://hadoop-primary:9000";
-            String hdfsDir = "hdfs://hadoop-primary:9000/berita/" + newFileName + fileExtension;
-//   String uri = "hdfs://h-primary:6912";
-//                String hdfsDir = "hdfs://h-primary:6912/berita/" + newFileName + fileExtension;
+            String uri = "hdfs://h-primary:9000";
+            String hdfsDir = "hdfs://h-primary:9000/berita/" + newFileName + fileExtension;
+            // String uri = "hdfs://h-primary:6912";
+            // String hdfsDir = "hdfs://h-primary:6912/berita/" + newFileName +
+            // fileExtension;
             Configuration configuration = new Configuration();
             FileSystem fs = FileSystem.get(URI.create(uri), configuration);
             fs.copyFromLocalFile(new Path(localPath), new Path(hdfsDir));
-            String savePath = "file/"+ newFileName + fileExtension ;
+            String savePath = "file/" + newFileName + fileExtension;
 
             newFile.delete();
             Berita berita = beritaService.updateBerita(beritaId, beritaRequest, savePath);
@@ -219,11 +219,10 @@ public class BeritaController {
                     .body(new ApiResponse(false, "Cannot Upload File into Hadoop"));
         }
 
-
     }
 
     @DeleteMapping("/{beritaId}")
-    public HttpStatus deleteBerita(@PathVariable (value = "beritaId") String beritaId) throws IOException {
+    public HttpStatus deleteBerita(@PathVariable(value = "beritaId") String beritaId) throws IOException {
         beritaService.deleteBeritaById(beritaId);
         return HttpStatus.FORBIDDEN;
     }

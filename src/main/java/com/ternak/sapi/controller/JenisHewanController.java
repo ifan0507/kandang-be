@@ -45,7 +45,7 @@ public class JenisHewanController {
 
     @GetMapping("/file/{fileName}")
     public ResponseEntity<byte[]> getFileFromHDFS(@PathVariable String fileName) {
-        String uri = "hdfs://hadoop-primary:9000/jenishewan/" + fileName;
+        String uri = "hdfs://h-primary:9000/jenishewan/" + fileName;
         // String uri = "hdfs://h-primary:6912/hewan/" + fileName;
         Configuration configuration = new Configuration();
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -103,9 +103,10 @@ public class JenisHewanController {
     }
 
     @PutMapping("/{jenishewanId}")
-    public ResponseEntity<?> updateJenisHewan(@PathVariable String jenishewanId, @Valid @RequestBody JenisHewanRequest jenishewanRequest)
+    public ResponseEntity<?> updateJenisHewan(@PathVariable String jenishewanId,
+            @Valid @RequestBody JenisHewanRequest jenishewanRequest)
             throws IOException {
-        JenisHewan jenisHewan = jenishewanService.updateJenisHewan(jenishewanId,jenishewanRequest);
+        JenisHewan jenisHewan = jenishewanService.updateJenisHewan(jenishewanId, jenishewanRequest);
 
         if (jenisHewan == null) {
             return ResponseEntity.badRequest()
